@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitHub PR Viewer: a herdr plugin by m3-welch</title>
+  <meta name="description" content="GitHub PR Viewer: read and review GitHub pull requests in a herdr pane, through the gh CLI. Try a simulated version in your browser.">
+  <meta property="og:title" content="GitHub PR Viewer: a herdr plugin by m3-welch">
+  <meta property="og:description" content="GitHub PR Viewer: read and review GitHub pull requests in a herdr pane, through the gh CLI. Try a simulated version in your browser.">
+  <meta name="theme-color" content="#ffd3de">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23ffd3de'/><rect x='6' y='6' width='20' height='20' fill='%23ffc9a3'/><rect x='12' y='12' width='8' height='8' fill='%232c1a26'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="../">m3-welch <span>/ herdr plugins</span></a>
+    <ul>
+      <li><a href="../agent-monitor/">Agent Monitor</a></li>
+      <li><a href="../aidlc-dashboard/">AI-DLC</a></li>
+      <li><a href="../github-pr-viewer/" aria-current="page">PR Viewer</a></li>
+      <li><a href="https://morganwel.ch">Home</a></li>
+      <li><a href="https://github.com/m3-welch">GitHub</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="page-hero peach">
+  <div class="wrap">
+    <p class="crumb"><a href="../">herdr plugins</a> / Plugin 03</p>
+    <h1>GitHub PR Viewer</h1>
+    <p class="lede">Read and review GitHub pull requests in a herdr pane, laid out like the pull request page on github.com. Everything goes through the <code>gh</code> CLI.</p>
+    <div class="cta">
+      <a class="btn" href="#try">Try the demo</a>
+      <a class="btn alt" href="https://github.com/m3-welch/github-pr-viewer">View on GitHub</a>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== GitHub PR Viewer ===================== -->
+<section class="plugin peach" id="github-pr-viewer">
+  <div class="wrap">
+    <div class="plugin-head">
+      <div>
+        <h2>What it does</h2>
+        <ul class="chips">
+          <li>v0.1.0</li><li>Rust</li><li>Linux</li><li>macOS</li><li>herdr ≥ 0.9.0</li><li>gh CLI</li>
+        </ul>
+        <ul class="features">
+          <li><b>The conversation, like on GitHub:</b> the description, comments, reviews with their inline threads, pushed commits and the merge box.</li>
+          <li><b>A sidebar from 100 columns:</b> reviewers, assignees, labels and open conversations.</li>
+          <li><b>Commits, checks and files:</b> checks with durations and links; a diff with each thread under its line.</li>
+          <li><b>Write back:</b> comment, review, comment on a line or a range, reply, resolve. Every write is shown first and needs a <code>y</code>.</li>
+          <li><b>Any PR, from anywhere:</b> press <code>o</code> and paste a link, or Ctrl+click a PR link in any herdr pane.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="install">
+          <p class="label">Install</p>
+          <div class="cmd"><code>herdr plugin install m3-welch/github-pr-viewer</code><button class="copy" type="button">Copy</button></div>
+        </div>
+        <div class="install">
+          <p class="label">Open it beside the focused pane</p>
+          <div class="cmd"><code>herdr plugin action invoke m3-welch.github-pr-viewer.open</code><button class="copy" type="button">Copy</button></div>
+        </div>
+        <div class="install">
+          <p class="label">Or as a popup</p>
+          <div class="cmd"><code>herdr plugin action invoke m3-welch.github-pr-viewer.open-popup</code><button class="copy" type="button">Copy</button></div>
+        </div>
+        <div class="links">
+          <a class="btn" href="https://github.com/m3-welch/github-pr-viewer">GitHub</a>
+          <a class="btn alt" href="https://cli.github.com">Get the gh CLI</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-head" id="try">
+      <div>
+        <h3>Try it</h3>
+        <p>The plugin's demo PR. Click the pane, then <b>j/k</b> through the conversation, <b>Tab</b> through the tabs, <b>R</b> to review, <b>a</b> to reply to a thread. The agent on the left is fixing CI: when it pushes, press <b>r</b>.</p>
+      </div>
+      <button class="btn" type="button" data-reset>Restart demo</button>
+    </div>
+    <div class="herdr" id="demo-github-pr-viewer">
+      <div class="herdr-bar"></div>
+      <div class="herdr-panes">
+        <div class="hpane agent-pane"><div class="hpane-title">w1:p1 · claude · ~/src/rocket</div><div class="hpane-body"></div></div>
+        <div class="hpane plugin-pane focused"><div class="hpane-title">w1:p2 · Pull requests</div><div class="hpane-body term" tabindex="0" role="application" aria-label="Simulated GitHub PR Viewer. Click and use the keyboard."></div></div>
+      </div>
+      <div class="focus-hint">Click to try it</div>
+    </div>
+    <div class="keys" aria-label="Keys">
+      <button type="button" data-key="k">k<span>up</span></button>
+      <button type="button" data-key="j">j<span>down</span></button>
+      <button type="button" data-key="Tab">tab<span>next tab</span></button>
+      <button type="button" data-key="Enter">⏎<span>open</span></button>
+      <button type="button" data-key="Escape">esc<span>back</span></button>
+      <button type="button" data-key="R">R<span>review</span></button>
+      <button type="button" data-key="c">c<span>comment</span></button>
+      <button type="button" data-key="a">a<span>reply</span></button>
+      <button type="button" data-key="x">x<span>resolve</span></button>
+      <button type="button" data-key="v">v<span>range</span></button>
+      <button type="button" data-key="C-s">^S<span>done</span></button>
+      <button type="button" data-key="y">y<span>send</span></button>
+      <button type="button" data-key="r">r<span>refresh</span></button>
+      <button type="button" data-key="o">o<span>open link</span></button>
+      <button type="button" data-key="?">?<span>help</span></button>
+    </div>
+  </div>
+</section>
+
+<section class="info">
+  <div class="wrap">
+    <h2>Using it</h2>
+    <div class="info-grid">
+      <div>
+        <h3>Keys</h3>
+        <table class="keytable">
+          <tr><th colspan="2">Everywhere</th></tr>
+          <tr><td><kbd>↑</kbd><kbd>↓</kbd> <kbd>j</kbd><kbd>k</kbd> <kbd>g</kbd><kbd>G</kbd></td><td>Move</td></tr>
+          <tr><td><kbd>r</kbd></td><td>Refresh from GitHub</td></tr>
+          <tr><td><kbd>o</kbd></td><td>Open a PR: paste a link, <code>OWNER/REPO#N</code> or <code>#N</code></td></tr>
+          <tr><td><kbd>?</kbd> <kbd>q</kbd></td><td>Help / quit</td></tr>
+          <tr><th colspan="2">PR list</th></tr>
+          <tr><td><kbd>Enter</kbd></td><td>Open</td></tr>
+          <tr><td><kbd>s</kbd></td><td>Open → merged → closed → all</td></tr>
+          <tr><th colspan="2">Pull request</th></tr>
+          <tr><td><kbd>Tab</kbd> <kbd>1</kbd>–<kbd>4</kbd></td><td>Switch tab</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Back (diff → files → list)</td></tr>
+          <tr><td><kbd>c</kbd></td><td>Comment on the PR (in a diff: on the cursor line)</td></tr>
+          <tr><td><kbd>R</kbd></td><td>Review: approve, request changes or comment</td></tr>
+          <tr><td><kbd>a</kbd> <kbd>x</kbd></td><td>Reply to / resolve the selected thread</td></tr>
+          <tr><td><kbd>Enter</kbd></td><td>Show/hide resolved threads; open a file's diff</td></tr>
+          <tr><td><kbd>w</kbd></td><td>Open in the browser</td></tr>
+          <tr><th colspan="2">Diff and composer</th></tr>
+          <tr><td><kbd>v</kbd> then <kbd>c</kbd></td><td>Comment on a range of lines</td></tr>
+          <tr><td><kbd>n</kbd><kbd>p</kbd> <kbd>[</kbd><kbd>]</kbd></td><td>Next/previous hunk, file</td></tr>
+          <tr><td><kbd>Ctrl+S</kbd></td><td>Done; then <kbd>y</kbd> sends, <kbd>n</kbd> keeps editing</td></tr>
+          <tr><td><kbd>Esc</kbd> <kbd>Ctrl+C</kbd></td><td>Keep the text for later / discard it</td></tr>
+        </table>
+      </div>
+      <div>
+        <h3>How it works</h3>
+        <p>Everything goes through the <a href="https://cli.github.com">GitHub CLI</a>: no tokens to set up, and it uses whichever account <code>gh</code> is logged in to. <code>gh</code> runs on background threads, so the UI never waits on the network.</p>
+        <ul>
+          <li><b>Reading:</b> <code>gh pr list</code>, <code>gh pr view</code> and <code>gh pr diff</code>, plus one GraphQL query for review threads (resolved, outdated, lines).</li>
+          <li><b>Writing:</b> <code>gh pr comment</code>, <code>gh pr review</code>, and the REST API for line comments and replies. Bodies go through stdin, never the command line. If a write fails, the composer reopens with your text.</li>
+          <li><b>Which repository:</b> the active worktree, else the focused pane's directory, else the workspace's. If the checked-out branch has a PR, that PR opens first.</li>
+          <li><b>Links:</b> Ctrl+click a <code>github.com/…/pull/N</code> link in any herdr pane to open it in the viewer.</li>
+        </ul>
+        <h3>Requirements</h3>
+        <p>herdr 0.9.0 or newer, <code>gh</code> logged in (<code>gh auth login</code>), and Rust 1.88 or newer: the plugin builds from source on install.</p>
+        <p>Bind it to a key in herdr's <code>config.toml</code>:</p>
+        <pre><code>[[keys.command]]
+key = "prefix+g"
+type = "plugin_action"
+command = "m3-welch.github-pr-viewer.open"
+description = "pull requests"</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="index more">
+  <div class="wrap">
+    <p class="eyebrow">The collection</p>
+    <h2>More plugins</h2>
+    <div class="cards">
+      <a class="card" href="../agent-monitor/">
+        <p class="eyebrow">v0.1.2 · Linux · macOS</p>
+        <h3>Agent Monitor</h3>
+        <p>Watch a coding agent and every subagent it starts, live, in a pane beside it.</p>
+        <span class="go">Try the demo →</span>
+      </a>
+      <a class="card" href="../aidlc-dashboard/">
+        <p class="eyebrow">v0.1.0 · Linux · macOS · Windows</p>
+        <h3>AI-DLC Dashboard</h3>
+        <p>Follow an AI-DLC workflow stage by stage, answer its questions and approve its gates.</p>
+        <span class="go">Try the demo →</span>
+      </a>
+      <a class="card soon" href="https://github.com/m3-welch">
+        <p class="eyebrow">Next up</p>
+        <h3>More soon</h3>
+        <p>New plugins land on GitHub first. Follow along there.</p>
+        <span class="go">github.com/m3-welch →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="big">Made for <span>herdr</span>.</p>
+    <p>Plugins by <a href="https://github.com/m3-welch">m3-welch</a>. <a href="https://herdr.dev">herdr</a> is a separate project by its own authors.</p>
+    <p>The demos are simulations in your browser, playing made-up sessions. Nothing here talks to an agent or to GitHub.</p>
+  </div>
+</footer>
+
+<script type="module" src="../assets/js/github-pr-viewer.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

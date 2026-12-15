@@ -5,7 +5,10 @@
 //   render(ctx)        -> { plugin: html, agent: html, bar: html }
 //   key(k, ctx)        handle one key ("j", "Enter", "ArrowUp", ...); return true if used
 //   tick(ctx)          advance the scripted demo (called every sim.tickMs while visible)
+//   ctrl (optional)    true to also receive Ctrl+letter keys, as "C-s", "C-c", ...
+//   click(el, ctx)     (optional) a click on an element with data-click in either pane
 // ctx gives the sim { narrow, toast(msg), flashAgent() }.
+// mountSim returns { draw } so a page can redraw after changing the sim.
 
 export const esc = (s) =>
   String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -65,6 +68,10 @@ export function mountSim(root, sim) {
 
   const keyNames = { " ": "Space" };
   term.addEventListener("keydown", (e) => {
+    if (sim.ctrl && e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
+      if (sim.key("C-" + e.key.toLowerCase(), ctx)) { e.preventDefault(); draw(); }
+      return;
+    }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "Tab" && e.shiftKey) return; // let Shift+Tab leave the demo
     const k = keyNames[e.key] || e.key;
@@ -75,6 +82,11 @@ export function mountSim(root, sim) {
   });
   root.addEventListener("mousedown", (e) => {
     if (!e.target.closest("button")) setTimeout(() => term.focus({ preventScroll: true }), 0);
+  });
+
+  root.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-click]");
+    if (el && sim.click && sim.click(el, ctx)) draw();
   });
 
   section.querySelectorAll("[data-key]").forEach((b) =>
@@ -110,4 +122,5 @@ export function mountSim(root, sim) {
   sim.reset();
   ctx.narrow = pluginPane.clientWidth < 620;
   draw();
+  return { draw };
 }

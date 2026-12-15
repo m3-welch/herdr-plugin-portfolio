@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI-DLC Dashboard: a herdr plugin by m3-welch</title>
+  <meta name="description" content="AI-DLC Dashboard: the live state of an AI-DLC workflow in a herdr pane, with questions and approval gates. Try a simulated version in your browser.">
+  <meta property="og:title" content="AI-DLC Dashboard: a herdr plugin by m3-welch">
+  <meta property="og:description" content="AI-DLC Dashboard: the live state of an AI-DLC workflow in a herdr pane, with questions and approval gates. Try a simulated version in your browser.">
+  <meta name="theme-color" content="#ffd3de">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23ffd3de'/><rect x='6' y='6' width='20' height='20' fill='%23ffc9a3'/><rect x='12' y='12' width='8' height='8' fill='%232c1a26'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="../">m3-welch <span>/ herdr plugins</span></a>
+    <ul>
+      <li><a href="../agent-monitor/">Agent Monitor</a></li>
+      <li><a href="../aidlc-dashboard/" aria-current="page">AI-DLC</a></li>
+      <li><a href="../github-pr-viewer/">PR Viewer</a></li>
+      <li><a href="https://morganwel.ch">Home</a></li>
+      <li><a href="https://github.com/m3-welch">GitHub</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="page-hero pink">
+  <div class="wrap">
+    <p class="crumb"><a href="../">herdr plugins</a> / Plugin 02</p>
+    <h1>AI-DLC Dashboard</h1>
+    <p class="lede">The live state of an <a href="https://github.com/awslabs/aidlc-workflows">AI-DLC</a> workflow, in a pane beside your agents.</p>
+    <div class="cta">
+      <a class="btn" href="#try">Try the demo</a>
+      <a class="btn alt" href="https://github.com/m3-welch/aidlc-dashboard">View on GitHub</a>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== AI-DLC Dashboard ===================== -->
+<section class="plugin pink" id="aidlc-dashboard">
+  <div class="wrap">
+    <div class="plugin-head">
+      <div>
+        <h2>What it does</h2>
+        <ul class="chips">
+          <li>v0.1.0</li><li>Rust</li><li>Linux</li><li>macOS</li><li>Windows</li><li>herdr ≥ 0.9.0</li>
+        </ul>
+        <ul class="features">
+          <li><b>A flowchart of stages:</b> phase by phase, coloured by status, with the agent on the current stage.</li>
+          <li><b>Units of work:</b> one lane per unit in Construction.</li>
+          <li><b>Documents:</b> the Markdown the workflow wrote, rendered in the terminal.</li>
+          <li><b>Questions:</b> pick an option and it's written into the file's <code>[Answer]:</code> tag.</li>
+          <li><b>Approval gates:</b> when an agent stops to ask, answer it from the dashboard.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="install">
+          <p class="label">Install</p>
+          <div class="cmd"><code>herdr plugin install m3-welch/aidlc-dashboard</code><button class="copy" type="button">Copy</button></div>
+        </div>
+        <div class="install">
+          <p class="label">Open it</p>
+          <div class="cmd"><code>herdr plugin action invoke m3-welch.aidlc-dashboard.toggle</code><button class="copy" type="button">Copy</button></div>
+        </div>
+        <div class="links">
+          <a class="btn" href="https://github.com/m3-welch/aidlc-dashboard">GitHub</a>
+          <a class="btn alt" href="https://github.com/awslabs/aidlc-workflows">About AI-DLC</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-head" id="try">
+      <div>
+        <h3>Try it</h3>
+        <p>An agent is waiting at an approval gate. Press <b>g</b>, then <b>1</b> to approve it and watch the workflow move on.</p>
+      </div>
+      <button class="btn" type="button" data-reset>Restart demo</button>
+    </div>
+    <div class="herdr" id="demo-aidlc-dashboard">
+      <div class="herdr-bar"></div>
+      <div class="herdr-panes">
+        <div class="hpane agent-pane"><div class="hpane-title">w1:p1 · claude · ~/src/storefront</div><div class="hpane-body"></div></div>
+        <div class="hpane plugin-pane focused"><div class="hpane-title">w1:p2 · AI-DLC</div><div class="hpane-body term" tabindex="0" role="application" aria-label="Simulated AI-DLC dashboard. Click and use the keyboard."></div></div>
+      </div>
+      <div class="focus-hint">Click to try it</div>
+    </div>
+    <div class="keys" aria-label="Keys">
+      <button type="button" data-key="w">w<span>workflow</span></button>
+      <button type="button" data-key="d">d<span>documents</span></button>
+      <button type="button" data-key="a">a<span>questions</span></button>
+      <button type="button" data-key="g">g<span>gate</span></button>
+      <button type="button" data-key="k">k<span>up</span></button>
+      <button type="button" data-key="j">j<span>down</span></button>
+      <button type="button" data-key="h">h<span>lane</span></button>
+      <button type="button" data-key="l">l<span>lane</span></button>
+      <button type="button" data-key="1">1</button>
+      <button type="button" data-key="2">2</button>
+      <button type="button" data-key="Enter">⏎<span>enter</span></button>
+      <button type="button" data-key="y">y<span>confirm</span></button>
+      <button type="button" data-key="Escape">esc</button>
+    </div>
+  </div>
+</section>
+
+<section class="info">
+  <div class="wrap">
+    <h2>Using it</h2>
+    <div class="info-grid">
+      <div>
+        <h3>Keys</h3>
+        <table class="keytable">
+          <tr><td><kbd>w</kbd><kbd>d</kbd><kbd>a</kbd><kbd>g</kbd> <kbd>Tab</kbd></td><td>Workflow, Documents, Questions, Approval gate; next view</td></tr>
+          <tr><td><kbd>j</kbd><kbd>k</kbd>, arrows</td><td>Move</td></tr>
+          <tr><td><kbd>h</kbd> <kbd>l</kbd></td><td>Workflow: move between unit lanes</td></tr>
+          <tr><td><kbd>Enter</kbd></td><td>Workflow: the stage's documents. Documents: open</td></tr>
+          <tr><td><kbd>o</kbd> <kbd>s</kbd></td><td>Open the stage's first document; open <code>aidlc-state.md</code></td></tr>
+          <tr><td><kbd>c</kbd></td><td>Jump to the current stage</td></tr>
+          <tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>Questions: choose an option. Gate: choose that option in the agent</td></tr>
+          <tr><td><kbd>t</kbd></td><td>Type an answer, or a reply to the agent</td></tr>
+          <tr><td><kbd>u</kbd></td><td>Clear a written answer</td></tr>
+          <tr><td><kbd>f</kbd></td><td>Gate: focus the agent's pane</td></tr>
+          <tr><td><kbd>i</kbd></td><td>Next V2 intent</td></tr>
+          <tr><td><kbd>r</kbd> <kbd>?</kbd> <kbd>q</kbd></td><td>Reload now (it also reloads every second), help, quit</td></tr>
+        </table>
+        <p style="margin-top:16px">Every write asks for confirmation first, showing exactly what will be written or sent.</p>
+      </div>
+      <div>
+        <h3>How it works</h3>
+        <ul>
+          <li><b>State:</b> it parses the <code>## Stage Progress</code> checklists in <code>aidlc-state.md</code>. <code>[ ]</code> <code>[-]</code> <code>[?]</code> <code>[R]</code> <code>[x]</code> <code>[S]</code> map to pending, running, awaiting approval, revising, done and skipped.</li>
+          <li><b>Questions:</b> any heading block with an <code>[Answer]:</code> tag. The file is read again just before writing and only that one line changes.</li>
+          <li><b>Gates:</b> no agent SDK. herdr reports an agent as blocked when it shows a choice; the dashboard reads its screen and sends the keys for the option you pick. Works with Claude Code, Copilot CLI and any numbered prompt.</li>
+        </ul>
+        <p>It reads both layouts: V1 (<code>aidlc-docs/aidlc-state.md</code>) and V2 (<code>aidlc/spaces/&lt;space&gt;/intents/&lt;intent&gt;/</code>).</p>
+        <h3>Requirements</h3>
+        <p>herdr 0.9.0 or later, and Rust 1.82 or later with <code>cargo</code> on your <code>PATH</code>: herdr builds the plugin from source when it installs it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="index more">
+  <div class="wrap">
+    <p class="eyebrow">The collection</p>
+    <h2>More plugins</h2>
+    <div class="cards">
+      <a class="card" href="../agent-monitor/">
+        <p class="eyebrow">v0.1.2 · Linux · macOS</p>
+        <h3>Agent Monitor</h3>
+        <p>Watch a coding agent and every subagent it starts, live, in a pane beside it.</p>
+        <span class="go">Try the demo →</span>
+      </a>
+      <a class="card" href="../github-pr-viewer/">
+        <p class="eyebrow">v0.1.0 · Linux · macOS</p>
+        <h3>GitHub PR Viewer</h3>
+        <p>Read and review pull requests in a pane, laid out like the PR page on github.com.</p>
+        <span class="go">Try the demo →</span>
+      </a>
+      <a class="card soon" href="https://github.com/m3-welch">
+        <p class="eyebrow">Next up</p>
+        <h3>More soon</h3>
+        <p>New plugins land on GitHub first. Follow along there.</p>
+        <span class="go">github.com/m3-welch →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="big">Made for <span>herdr</span>.</p>
+    <p>Plugins by <a href="https://github.com/m3-welch">m3-welch</a>. <a href="https://herdr.dev">herdr</a> is a separate project by its own authors.</p>
+    <p>The demos are simulations in your browser, playing made-up sessions. Nothing here talks to an agent or to GitHub.</p>
+  </div>
+</footer>
+
+<script type="module" src="../assets/js/aidlc-dashboard.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>
