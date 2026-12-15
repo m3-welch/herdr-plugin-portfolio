@@ -66,3 +66,7 @@ GitHub Actions**. The site is then at `https://m3-welch.github.io/herdr-plugin-p
    else can claim it for their repo.
 
 All links in the pages are relative, so it works both at `/herdr-plugin-portfolio/` and at the root of a custom domain.
+
+## License
+
+[MIT](LICENSE)
