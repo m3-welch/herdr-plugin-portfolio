@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Monitor: a herdr plugin by m3-welch</title>
+  <meta name="description" content="Agent Monitor: a herdr pane that shows a coding agent and every subagent it starts, live. Try a simulated version in your browser.">
+  <meta property="og:title" content="Agent Monitor: a herdr plugin by m3-welch">
+  <meta property="og:description" content="Agent Monitor: a herdr pane that shows a coding agent and every subagent it starts, live. Try a simulated version in your browser.">
+  <meta name="theme-color" content="#ffd3de">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23ffd3de'/><rect x='6' y='6' width='20' height='20' fill='%23ffc9a3'/><rect x='12' y='12' width='8' height='8' fill='%232c1a26'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="../">m3-welch <span>/ herdr plugins</span></a>
+    <ul>
+      <li><a href="../agent-monitor/" aria-current="page">Agent Monitor</a></li>
+      <li><a href="../aidlc-dashboard/">AI-DLC</a></li>
+      <li><a href="../github-pr-viewer/">PR Viewer</a></li>
+      <li><a href="https://morganwel.ch">Home</a></li>
+      <li><a href="https://github.com/m3-welch">GitHub</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="page-hero peach">
+  <div class="wrap">
+    <p class="crumb"><a href="../">herdr plugins</a> / Plugin 01</p>
+    <h1>Agent Monitor</h1>
+    <p class="lede">A dashboard for watching a coding agent and its subagents, for Claude Code and GitHub Copilot CLI.</p>
+    <div class="cta">
+      <a class="btn" href="#try">Try the demo</a>
+      <a class="btn alt" href="https://github.com/m3-welch/agent-monitor">View on GitHub</a>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== Agent Monitor ===================== -->
+<section class="plugin peach" id="agent-monitor">
+  <div class="wrap">
+    <div class="plugin-head">
+      <div>
+        <h2>What it does</h2>
+        <ul class="chips">
+          <li>v0.1.2</li><li>Rust</li><li>Linux</li><li>macOS</li><li>herdr ≥ 0.9.1</li>
+        </ul>
+        <ul class="features">
+          <li><b>The main agent at a glance:</b> what it's doing now, recent tool calls, tokens and failures.</li>
+          <li><b>A card per subagent:</b> its prompt, current tool, model, and how it ended.</li>
+          <li><b>Details on Enter:</b> the subagent's prompt, result and a timeline of what it did.</li>
+          <li><b>Every agent herdr knows about:</b> switch the main agent, or jump to its pane.</li>
+          <li><b>Fits any pane:</b> side by side when wide, one line per subagent when narrow.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="install">
+          <p class="label">Install</p>
+          <div class="cmd"><code>herdr plugin install m3-welch/agent-monitor</code><button class="copy" type="button">Copy</button></div>
+        </div>
+        <div class="install">
+          <p class="label">Open it</p>
+          <div class="cmd"><code>herdr plugin pane open --plugin m3-welch.agent-monitor --entrypoint dashboard</code><button class="copy" type="button">Copy</button></div>
+        </div>
+        <div class="links">
+          <a class="btn" href="https://github.com/m3-welch/agent-monitor">GitHub</a>
+          <a class="btn alt" href="https://github.com/m3-welch/agent-monitor/releases">Releases</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-head" id="try">
+      <div>
+        <h3>Try it</h3>
+        <p>A made-up session plays out live. Click the pane, then use <b>j/k</b>, <b>Enter</b>, <b>Tab</b>, <b>h</b>, <b>a</b> and <b>?</b>.</p>
+      </div>
+      <button class="btn" type="button" data-reset>Restart demo</button>
+    </div>
+    <div class="herdr" id="demo-agent-monitor">
+      <div class="herdr-bar"></div>
+      <div class="herdr-panes">
+        <div class="hpane agent-pane"><div class="hpane-title">w1:p1 · claude · ~/src/acme-api</div><div class="hpane-body"></div></div>
+        <div class="hpane plugin-pane focused"><div class="hpane-title">w1:p2 · Agent Monitor</div><div class="hpane-body term" tabindex="0" role="application" aria-label="Simulated Agent Monitor. Click and use the keyboard."></div></div>
+      </div>
+      <div class="focus-hint">Click to try it</div>
+    </div>
+    <div class="keys" aria-label="Keys">
+      <button type="button" data-key="k">k<span>up</span></button>
+      <button type="button" data-key="j">j<span>down</span></button>
+      <button type="button" data-key="Enter">⏎<span>details</span></button>
+      <button type="button" data-key="Escape">esc<span>back</span></button>
+      <button type="button" data-key="Tab">tab<span>focus</span></button>
+      <button type="button" data-key="h">h<span>hide done</span></button>
+      <button type="button" data-key="f">f<span>follow</span></button>
+      <button type="button" data-key="a">a<span>agents</span></button>
+      <button type="button" data-key="p">p<span>prompt</span></button>
+      <button type="button" data-key="o">o<span>go to pane</span></button>
+      <button type="button" data-key="?">?<span>help</span></button>
+    </div>
+  </div>
+</section>
+
+<section class="info">
+  <div class="wrap">
+    <h2>Using it</h2>
+    <div class="info-grid">
+      <div>
+        <h3>Keys</h3>
+        <table class="keytable">
+          <tr><th colspan="2">Dashboard</th></tr>
+          <tr><td><kbd>↑</kbd><kbd>↓</kbd> <kbd>j</kbd><kbd>k</kbd></td><td>Select a subagent</td></tr>
+          <tr><td><kbd>g</kbd> <kbd>G</kbd></td><td>First / last subagent</td></tr>
+          <tr><td><kbd>Enter</kbd></td><td>Details for the selected subagent (or the main agent, if focused)</td></tr>
+          <tr><td><kbd>Tab</kbd></td><td>Focus the main panel or the subagent list</td></tr>
+          <tr><td><kbd>h</kbd></td><td>Hide / show finished subagents (failed ones stay visible)</td></tr>
+          <tr><td><kbd>f</kbd></td><td>Follow: keep the newest running subagent selected</td></tr>
+          <tr><td><kbd>a</kbd> <kbd>m</kbd></td><td>Every agent herdr knows about; <kbd>Enter</kbd> makes one the main agent</td></tr>
+          <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Previous / next main agent</td></tr>
+          <tr><td><kbd>o</kbd></td><td>Focus the agent's herdr pane</td></tr>
+          <tr><td><kbd>?</kbd> <kbd>q</kbd></td><td>Help / quit</td></tr>
+          <tr><th colspan="2">Detail view</th></tr>
+          <tr><td><kbd>↑</kbd><kbd>↓</kbd> <kbd>PgUp</kbd><kbd>PgDn</kbd></td><td>Scroll the timeline</td></tr>
+          <tr><td><kbd>g</kbd> <kbd>G</kbd></td><td>Oldest / newest (<kbd>G</kbd> follows new activity again)</td></tr>
+          <tr><td><kbd>p</kbd> <kbd>r</kbd></td><td>Expand / collapse the prompt, the result</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Back to the dashboard</td></tr>
+        </table>
+      </div>
+      <div>
+        <h3>How it finds the agent</h3>
+        <p>herdr tells the dashboard which agent runs in which pane. To find that agent's log, it uses the session id that herdr's integrations report, so install them for an exact match:</p>
+        <pre><code>herdr integration install claude
+herdr integration install copilot</code></pre>
+        <p>Without them it falls back to the newest log for the pane's working directory, and says so.</p>
+        <h3>Install details</h3>
+        <p>The install step downloads a prebuilt binary for your OS and CPU from the matching GitHub release (Linux and macOS, x86_64 and arm64) and checks its SHA-256. If there's none, it builds from source with <code>cargo</code>.</p>
+        <p>Bind it to a key in herdr's <code>config.toml</code>:</p>
+        <pre><code>[[keys.command]]
+key = "prefix+a"
+type = "plugin_action"
+command = "m3-welch.agent-monitor.open"
+description = "agent monitor"</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="index more">
+  <div class="wrap">
+    <p class="eyebrow">The collection</p>
+    <h2>More plugins</h2>
+    <div class="cards">
+      <a class="card" href="../aidlc-dashboard/">
+        <p class="eyebrow">v0.1.0 · Linux · macOS · Windows</p>
+        <h3>AI-DLC Dashboard</h3>
+        <p>Follow an AI-DLC workflow stage by stage, answer its questions and approve its gates.</p>
+        <span class="go">Try the demo →</span>
+      </a>
+      <a class="card" href="../github-pr-viewer/">
+        <p class="eyebrow">v0.1.0 · Linux · macOS</p>
+        <h3>GitHub PR Viewer</h3>
+        <p>Read and review pull requests in a pane, laid out like the PR page on github.com.</p>
+        <span class="go">Try the demo →</span>
+      </a>
+      <a class="card soon" href="https://github.com/m3-welch">
+        <p class="eyebrow">Next up</p>
+        <h3>More soon</h3>
+        <p>New plugins land on GitHub first. Follow along there.</p>
+        <span class="go">github.com/m3-welch →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="big">Made for <span>herdr</span>.</p>
+    <p>Plugins by <a href="https://github.com/m3-welch">m3-welch</a>. <a href="https://herdr.dev">herdr</a> is a separate project by its own authors.</p>
+    <p>The demos are simulations in your browser, playing made-up sessions. Nothing here talks to an agent or to GitHub.</p>
+  </div>
+</footer>
+
+<script type="module" src="../assets/js/agent-monitor.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>
