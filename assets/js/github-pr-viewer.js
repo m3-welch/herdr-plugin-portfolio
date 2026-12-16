@@ -70,6 +70,44 @@ const CHECKS = [
   { name: "codecov/patch", st: "ok", dur: "", url: "https://codecov.example.com/acme/rocket/pull/42" },
 ];
 
+// GitHub Copilot's automatic review, in the format it posts today (December
+// 2026): a verdict heading, the open-issue count, a "What changed" summary, a
+// per-file table and the review-effort footer, written as markdown with emoji.
+// Modelled on Copilot reviews of public microsoft/vscode pull requests
+// (#353742, #353744, #353745), with the content written for this demo PR.
+// gh reports the reviewer under its app login.
+const COPILOT = "copilot-pull-request-reviewer";
+const COPILOT_REVIEW = [
+  "### 🟡 Changes recommended",
+  "",
+  "**1 open issue**",
+  "",
+  "**What changed in this PR**",
+  "",
+  "Adds a `RetryPolicy` to the HTTP client so that 5xx responses and connection errors are retried with exponential backoff and jitter.",
+  "",
+  "**Changes:**",
+  "- Adds a `retry` module with `RetryPolicy::run` and a default of three attempts.",
+  "- Routes `Client::send` through the policy, with `Client::with_retry` to override or disable it.",
+  "",
+  "| File | Description |",
+  "| ---- | ----------- |",
+  "| src/retry.rs | New retry policy with exponential backoff. |",
+  "| src/client.rs | Sends every request through the policy. |",
+  "| README.md | Documents retries and how to turn them off. |",
+  "| Cargo.toml | Adds the `rand` dependency for jitter. |",
+  "",
+  "Review effort: Balanced",
+].join("\n");
+const COPILOT_LINE = [
+  "**Treat every 2xx status as success**",
+  "",
+  "Only `200 OK` counts as success here, so a `201 Created` or `204 No Content` response becomes `Error::Status`. Callers will see a failure for a request that worked, and if `is_retryable()` ever covers those statuses the request is sent again.",
+  "```suggestion",
+  "                    s if s.is_success() => Ok(resp),",
+  "```",
+].join("\n");
+
 const THREADS = [
   {
     id: "t1", path: "src/retry.rs", line: 33, review: "bob",
@@ -91,6 +129,11 @@ const THREADS = [
     id: "t4", path: "README.md", line: 16, review: "bob", outdated: true,
     hunk: ["## Retries", "", "Requests that fail are retried up to three times."],
     comments: [{ who: "bob", ago: "3d ago", body: "Worth saying that only idempotent requests are retried." }],
+  },
+  {
+    id: "t5", path: "src/client.rs", line: 32, review: COPILOT,
+    hunk: ["                match resp.status() {", "                    StatusCode::OK => Ok(resp),"],
+    comments: [{ who: COPILOT, ago: "4d ago", md: true, body: COPILOT_LINE }],
   },
   {
     id: "t3", path: "src/client.rs", line: 21, review: "carol",
@@ -164,6 +207,7 @@ function reviewers() {
   const list = [
     { who: "carol", st: "APPROVED", ago: "3d ago" },
     { who: "bob", st: "CHANGES_REQUESTED", ago: "3d ago", rerequested: true },
+    { who: COPILOT, st: "COMMENTED", ago: "4d ago" },
     { who: "@acme/core", st: "REQUESTED" },
   ];
   if (s.myReview) list.push({ who: ME, st: s.myReview, ago: "just now" });
@@ -177,6 +221,7 @@ function stops() {
   const base = [
     { k: "desc" },
     { k: "commits", who: "alice", shas: [0, 1], ago: "4d ago" },
+    { k: "review", who: COPILOT, assoc: "Bot", st: "COMMENTED", ago: "4d ago", md: true, body: COPILOT_REVIEW, threads: ["t5"] },
     { k: "comment", who: "dave", assoc: "Contributor", ago: "4d ago", body: "This would fix the flaky `sync` job we see every Monday. Thanks for picking it up!", react: "♥ 2" },
     { k: "review", who: "bob", st: "CHANGES_REQUESTED", ago: "3d ago", body: "Nice approach. Two things before this goes in: `jitter()` isn't defined anywhere, and the delay can overflow for large attempt counts.", threads: ["t1", "t2", "t4"] },
     { k: "review", who: "carol", st: "APPROVED", ago: "3d ago", body: "", threads: ["t3"] },
@@ -192,7 +237,7 @@ function stops() {
   }
   return out;
 }
-const convCount = () => 2 + 2 + s.extra.filter((x) => x.k === "comment" || x.k === "review").length + s.threads.length;
+const convCount = () => 2 + 3 + s.extra.filter((x) => x.k === "comment" || x.k === "review").length + s.threads.length;
 
 // ---------- rendering: pieces ----------
 function header(narrow) {
@@ -210,6 +255,40 @@ function body(text) {
   return `<div class="t-wrap">${esc(text)}</div>`;
 }
 
+// The plugin renders comment bodies as markdown. Here only the Copilot bodies
+// need it: headings and **bold** in bold, `code` as a pill, bullets as •,
+// pipe tables as aligned columns, and a ```suggestion block as a suggested
+// change.
+function mdInline(t) {
+  return esc(t)
+    .replace(/`([^`]+)`/g, '<span class="md-code">$1</span>')
+    .replace(/\*\*([^*]+)\*\*/g, '<span class="bold">$1</span>');
+}
+function md(text) {
+  const lines = text.split("\n");
+  let h = "";
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (l.startsWith("```")) {
+      const code = [];
+      while (++i < lines.length && !lines[i].startsWith("```")) code.push(lines[i]);
+      if (l.slice(3).trim() === "suggestion") h += row(sp("dim", "Suggested change:"));
+      h += code.map((c) => row(`<span class="md-block">${esc(c)}</span>`)).join("");
+    } else if (l.startsWith("|") && (lines[i + 1] || "").match(/^\|[\s|:-]+\|$/)) {
+      const cells = (r) => r.slice(1, -1).split("|").map((c) => c.trim());
+      const head = cells(l);
+      i++;
+      let g = head.map((c) => `<span class="bold">${mdInline(c)}</span>`).join("");
+      while ((lines[i + 1] || "").startsWith("|")) g += cells(lines[++i]).map((c) => `<span>${mdInline(c)}</span>`).join("");
+      h += `<div class="md-table" style="grid-template-columns:repeat(${head.length},auto)">${g}</div>`;
+    } else if (/^#{1,6} /.test(l)) h += row(sp("bold", l.replace(/^#+ /, "")));
+    else if (l.startsWith("- ")) h += `<div class="t-wrap">• ${mdInline(l.slice(2))}</div>`;
+    else if (!l.trim()) h += row("");
+    else h += `<div class="t-wrap">${mdInline(l)}</div>`;
+  }
+  return h;
+}
+
 function threadCard(t, { selected = false, inDiff = false } = {}) {
   const right = t.resolved ? "Resolved" : t.outdated ? "Outdated" : t.mine ? "New" : "";
   const cls = `box pr-thread ${selected ? "on" : ""}`;
@@ -219,7 +298,7 @@ function threadCard(t, { selected = false, inDiff = false } = {}) {
   }
   let h = "";
   if (!inDiff) h += t.hunk.map((l) => row(`${sp("c-green", "+")} <span class="pr-code">${esc(l)}</span>`)).join("") + `<div class="pr-sep"></div>`;
-  h += t.comments.map((c, i) => `${i ? `<div class="pr-sep"></div>` : ""}${row(`${sp("bold", c.who)} ${sp("dim", `· ${c.ago}`)}`)}${body(c.body)}`).join("");
+  h += t.comments.map((c, i) => `${i ? `<div class="pr-sep"></div>` : ""}${row(`${sp("bold", c.who)} ${sp("dim", `· ${c.ago}`)}`)}${c.md ? md(c.body) : body(c.body)}`).join("");
   h += row(sp("dim", `a reply · x ${t.resolved ? "unresolve" : "resolve"}${t.resolved ? " · Enter hides it" : ""}`));
   return `<div class="${cls}">${title}${h}</div>`;
 }
@@ -275,7 +354,7 @@ function stopHtml(st, selected) {
       const n = (st.threads || []).length;
       const title = `${sp("bold", st.who)} ${sp("dim", `${REVIEW_VERB[st.st]} · ${st.ago}${n && !st.body ? ` · ${plural(n, "conversation")}` : ""}`)}`;
       if (!st.body) return [g, c, `<div class="pr-commits">${row(title, selected ? "sel" : "")}</div>`];
-      return [g, c, card(title, "", body(st.body))];
+      return [g, c, card(title, st.assoc || "", st.md ? md(st.body) : body(st.body))];
     }
     case "thread":
       return ["├────", "dim", threadCard(thread(st.id), { selected })];

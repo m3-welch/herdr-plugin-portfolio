@@ -302,6 +302,11 @@ body { overflow-x: hidden; }
 .pr-modal { border-color: var(--t-cyan); top: 45%; width: min(620px, 94%); }
 .pr-modal.warn { border-color: var(--t-yellow); }
 .pr-compose { min-height: 7.5em; max-height: 14em; overflow-y: auto; }
+.md-code { background: var(--t-line); padding: 0 0.5ch; }
+.md-block { color: #d9cbd3; padding-left: 2ch; }
+.md-table { display: grid; column-gap: 0; margin: 2px 0; }
+.md-table > span { padding: 0 1ch; border-bottom: 1px solid var(--t-line); }
+.md-table > span:not(:nth-child(2n+1)) { border-left: 1px solid var(--t-line); }
 .pr-quote { border-left: 2px solid var(--t-line); padding-left: 8px; margin: 4px 0; color: var(--t-dim); }
 .pr-narrow .pr-card > .box-right { display: none; }
 .card.soon.wide { grid-column: 1 / -1; min-height: 0; }
